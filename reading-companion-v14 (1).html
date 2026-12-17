@@ -894,6 +894,7 @@ textarea { resize: vertical; line-height: 1.65; }
 .tour-popover {
   position: fixed;
   z-index: 905;
+  pointer-events: auto;
   width: min(370px, calc(100vw - 28px));
   background: var(--surface-elevated);
   color: var(--ink);
@@ -3934,16 +3935,44 @@ const TOUR_STEPS = [
 let tourIndex = 0;
 let tourActive = false;
 
+function getVisibleTourTarget(step) {
+  const targetEl = step && step.target ? document.querySelector(step.target) : null;
+  if (targetEl) {
+    const rect = targetEl.getBoundingClientRect();
+    const style = window.getComputedStyle(targetEl);
+    if (rect.width > 0 && rect.height > 0 && style.display !== 'none' &&
+        style.visibility !== 'hidden' && targetEl.getClientRects().length) {
+      return targetEl;
+    }
+  }
+
+  const visiblePanel = document.querySelector('.panel:not([hidden])');
+  if (visiblePanel) {
+    const rect = visiblePanel.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) return visiblePanel;
+  }
+  return null;
+}
+
 function positionTourElements() {
   if (!tourActive) return;
   const step = TOUR_STEPS[tourIndex];
-  const targetEl = document.querySelector(step.target);
   const spotlight = $('tour-spotlight');
   const popover = $('tour-popover');
+  const targetEl = getVisibleTourTarget(step);
 
-  if (!targetEl) return;
+  if (!targetEl) {
+    spotlight.style.display = 'none';
+    const popW = Math.min(370, window.innerWidth - 28);
+    const popH = popover.offsetHeight || 200;
+    popover.style.width = `${popW}px`;
+    popover.style.left = `${Math.max(14, (window.innerWidth - popW) / 2)}px`;
+    popover.style.top = `${Math.max(12, (window.innerHeight - popH) / 2)}px`;
+    return;
+  }
 
   const rect = targetEl.getBoundingClientRect();
+  spotlight.style.display = 'block';
   const pad = 8;
   const sTop = Math.max(4, rect.top - pad);
   const sLeft = Math.max(4, rect.left - pad);
@@ -4006,7 +4035,7 @@ function renderTourStep() {
     dots.appendChild(dot);
   });
 
-  const targetEl = document.querySelector(step.target);
+  const targetEl = getVisibleTourTarget(step);
   if (targetEl) {
     targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(positionTourElements, 180);
@@ -4029,20 +4058,28 @@ function closeTour() {
   try { localStorage.setItem('reading-companion-tour-seen', '1'); } catch (e) {}
 }
 
-$('btn-start-tour').onclick = startTour;
-$('btn-start-tour-hero').onclick = startTour;
-$('tour-close').onclick = closeTour;
-$('tour-skip').onclick = closeTour;
-$('tour-backdrop').onclick = closeTour;
+const startTourBtn = $('btn-start-tour');
+const startTourHeroBtn = $('btn-start-tour-hero');
+const tourCloseBtn = $('tour-close');
+const tourSkipBtn = $('tour-skip');
+const tourBackdrop = $('tour-backdrop');
+const tourPrevBtn = $('tour-prev');
+const tourNextBtn = $('tour-next');
 
-$('tour-prev').onclick = () => {
+if (startTourBtn) startTourBtn.addEventListener('click', startTour);
+if (startTourHeroBtn) startTourHeroBtn.addEventListener('click', startTour);
+if (tourCloseBtn) tourCloseBtn.addEventListener('click', closeTour);
+if (tourSkipBtn) tourSkipBtn.addEventListener('click', closeTour);
+if (tourBackdrop) tourBackdrop.addEventListener('click', closeTour);
+
+if (tourPrevBtn) tourPrevBtn.addEventListener('click', () => {
   if (tourIndex > 0) {
     tourIndex--;
     renderTourStep();
   }
-};
+});
 
-$('tour-next').onclick = () => {
+if (tourNextBtn) tourNextBtn.addEventListener('click', () => {
   if (tourIndex < TOUR_STEPS.length - 1) {
     tourIndex++;
     renderTourStep();
@@ -4050,7 +4087,7 @@ $('tour-next').onclick = () => {
     closeTour();
     notify('Walkthrough complete! Enter a book title to get started.');
   }
-};
+});
 
 window.addEventListener('resize', () => {
   if (tourActive) positionTourElements();
@@ -4061,8 +4098,8 @@ window.addEventListener('scroll', () => {
 document.addEventListener('keydown', e => {
   if (!tourActive) return;
   if (e.key === 'Escape') closeTour();
-  if (e.key === 'ArrowRight') $('tour-next').click();
-  if (e.key === 'ArrowLeft') $('tour-prev').click();
+  if (e.key === 'ArrowRight' && tourNextBtn) tourNextBtn.click();
+  if (e.key === 'ArrowLeft' && tourPrevBtn) tourPrevBtn.click();
 });
 
 
