@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151816">
+<title>Marginalia — An intentional reading companion</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Literata:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+:root{
+  --bg:#151816;
+  --surface:#1c201d;
+  --ink:#eeeade;
+  --muted:#adb4a9;
+  --line:#353d34;
+  --accent:#c7dd9b;
+  --gold:#d4b780;
+  --serif:'Literata',Georgia,serif;
+  --sans:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.25' filter='url(%23n)'/%3E%3C/svg%3E")}
+button,input,textarea,select{font:inherit}
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+a{color:var(--accent);text-underline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.shell{max-width:1440px;margin:auto;padding:0 5vw}
+.topbar{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:25px 0;gap:20px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-size:25px;letter-spacing:-1px;display:flex;align-items:center;gap:12px}
+.mark{color:var(--accent);font-size:31px}
+.top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top-note,.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--muted)}
+.top-note{display:flex;align-items:center;gap:9px;margin-right:8px}
+.dot{width:6px;height:6px;background:var(--accent);border-radius:50%}
+.hero{display:grid;grid-template-columns:1.6fr 1fr;gap:50px;align-items:center;padding:65px 0 50px}
+.eyebrow{color:var(--accent);margin-bottom:18px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.25;margin:0}
+h1{font-size:clamp(40px,5vw,69px);letter-spacing:-2.3px;max-width:700px}
+h1 em{color:var(--accent);font-weight:400}
+.hero p{max-width:540px;color:var(--muted);margin:24px 0 0;font-size:16px}
+.book-art{height:240px;position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.book-art:before{content:"";width:240px;height:240px;position:absolute;border:1px solid var(--line);border-radius:50%}
+.book-art:after{content:"";position:absolute;width:310px;height:130px;border:1px solid var(--line);border-radius:50%;transform:rotate(-30deg);z-index:-1}
+.book{width:136px;height:184px;background:linear-gradient(105deg,#687558,#87916e);box-shadow:12px 15px 30px #0004,inset 6px 0 0 #0002;border-radius:2px 5px 5px 2px;padding:25px 18px;transform:rotate(-10deg);position:relative;color:#111b12;transition:all .3s ease}
+.book:after{content:"";position:absolute;left:8px;right:0;bottom:-5px;height:5px;background:repeating-linear-gradient(#c0c4af 0 1px,#656f58 1px 2px);border-radius:0 0 3px 3px}
+.book small{font-size:8px;letter-spacing:1px;display:block;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.book strong{font-family:var(--serif);font-size:21px;line-height:1.2;font-weight:400;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:16px}
+.book .rule{height:1px;background:#34452d;margin:14px 0}
+.art-label{position:absolute;right:0;bottom:0;font-size:10px;letter-spacing:1.5px;color:var(--muted)}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);overflow:auto}
+.tab{white-space:nowrap;background:none;color:var(--muted);border:0;border-bottom:2px solid transparent;padding:17px 0;transition:color .2s}
+.tab span{font-size:10px;margin-right:9px;opacity:.6}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--accent);border-color:var(--accent)}
+.panel{padding:42px 0 65px;animation:reveal .4s both}
+.panel[hidden]{display:none}
+.section-head{display:flex;justify-content:space-between;gap:25px;align-items:start;margin-bottom:35px}
+h2{font-size:clamp(28px,3vw,38px);letter-spacing:-1px}
+.section-head p{color:var(--muted);max-width:600px;margin:12px 0 0}
+.tag{color:var(--accent);border:1px solid var(--line);padding:6px 12px;font-size:11px;white-space:nowrap;border-radius:30px}
+.overview-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:55px}
+.lead{font-family:var(--serif);font-size:24px;line-height:1.6;max-width:740px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.principles{border-top:1px solid var(--line);margin-top:30px}
+.principle{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:22px 0;border-bottom:1px solid var(--line)}
+.number{font-family:var(--serif);color:var(--gold);font-size:21px}
+.principle h3{font-size:19px}
+.principle p{color:var(--muted);margin:7px 0 0}
+.aside{border-left:1px solid var(--line);padding-left:30px}
+.aside h3{font-size:23px;margin-bottom:15px}
+.aside p{color:var(--muted)}
+.text-button,.btn{background:var(--accent);color:#1a2414;border:1px solid var(--accent);padding:11px 17px;border-radius:3px;font-weight:600;transition:background .2s,transform .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover,.text-button:hover{background:#d8ecb2;transform:translateY(-2px)}
+.btn:active,.text-button:active{transform:translateY(0)}
+.btn.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.secondary:hover{background:var(--surface)}
+.btn.xs{padding:6px 11px;font-size:11px;font-weight:500}
+.callout{border-left:2px solid var(--gold);padding:10px 0 10px 20px;margin:28px 0;color:var(--muted)}
+.callout strong{color:var(--ink)}
+.stage{display:grid;grid-template-columns:80px 1fr 1fr;gap:30px;border-top:1px solid var(--line);padding:30px 0}
+.stage:last-child{border-bottom:1px solid var(--line)}
+.stage-num{font-family:var(--serif);font-size:40px;color:var(--gold);line-height:1}
+.stage h3{font-size:24px;margin-bottom:12px}
+.stage p{color:var(--muted);margin:8px 0}
+.exercise{background:var(--surface);padding:20px 24px;border-left:1px solid var(--line)}
+.exercise .eyebrow{margin-bottom:10px}
+.exercise p{margin:0}
+.lens-list{border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:21px 0;display:flex;align-items:center;gap:20px}
+summary::-webkit-details-marker{display:none}
+.lens-id{color:var(--gold);font-size:12px;width:25px}
+summary h3{font-size:21px;flex:1}
+summary:after{content:"+";font-size:23px;color:var(--accent);font-weight:400}
+details[open] summary:after{content:"−"}
+.lens-body{padding:0 35px 27px 45px;display:grid;grid-template-columns:1.2fr 1fr;gap:35px}
+.lens-body p{margin:0 0 12px;color:var(--muted)}
+.lens-body strong{color:var(--ink)}
+.lens-body ul{margin:0;padding-left:20px;color:var(--muted)}
+.references{margin-top:35px}
+.references h3{font-size:24px}
+.references li{margin:12px 0;color:var(--muted)}
+.references em{color:var(--ink)}
+.builder{display:grid;grid-template-columns:300px 1fr;gap:35px}
+.settings{background:var(--surface);padding:23px;height:fit-content;border:1px solid var(--line)}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+input,select,textarea{width:100%;background:#131613;color:var(--ink);border:1px solid #41493d;border-radius:3px;padding:10px 12px}
+input,select{margin-bottom:17px}
+textarea{resize:vertical;line-height:1.7}
+.prompt-switch{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.prompt-switch button{padding:8px 13px;font-size:12px}
+.prompt-switch button[aria-pressed="true"]{background:var(--accent);color:#1a2414;border-color:var(--accent)}
+.prompt-bar{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:13px;flex-wrap:wrap}
+.prompt-bar h3{font-size:23px}
+.prompt-output{min-height:460px;font-size:13px;color:#d6dfcd;background:#111510;padding:24px}
+.settings .eyebrow{margin-bottom:20px}
+.settings .btn{width:100%}
+.book-heading{display:flex;gap:20px;align-items:center}
+.book-heading .initial{font-family:var(--serif);font-size:70px;color:var(--accent);line-height:1;border-right:1px solid var(--line);padding-right:24px;min-width:75px;text-align:center}
+.questions{padding-left:20px}
+.questions li{margin-bottom:14px;color:var(--muted)}
+.workspace{margin-top:35px;border-top:1px solid var(--line);padding-top:30px}
+.workspace-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+.workspace-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.workspace textarea{min-height:240px}
+.note-status{font-size:11px;color:var(--muted)}
+.session-bar{background:var(--surface);border:1px solid var(--line);padding:14px 18px;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.session-info{display:flex;align-items:center;gap:12px;font-size:13px}
+.session-badge{background:#252c23;color:var(--accent);padding:3px 9px;border-radius:3px;font-size:11px;letter-spacing:.5px}
+.footer{border-top:1px solid var(--line);padding:23px 0 35px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:11px;letter-spacing:.5px}
+.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--accent);color:#172013;padding:11px 22px;border-radius:4px;box-shadow:0 10px 40px #0005;z-index:10;font-weight:500}
+.toast[hidden]{display:none}
+@keyframes reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.hero h1{animation:reveal .6s both}
+.hero p{animation:reveal .6s .12s both}
+.book-art{animation:reveal .8s .2s both}
+@media(max-width:850px){
+  .hero{grid-template-columns:1fr .6fr;gap:15px}
+  .book-art{transform:scale(.8)}
+  .overview-grid{gap:28px}
+  .stage{grid-template-columns:45px 1fr;gap:20px}
+  .exercise{grid-column:2}
+  .builder{grid-template-columns:240px 1fr;gap:20px}
+  .tabs{gap:23px}
+}
+@media(max-width:600px){
+  .shell{padding:0 6vw}
+  .top-note{font-size:9px;letter-spacing:1px}
+  .brand{font-size:22px}
+  .hero{display:block;padding:42px 0 32px}
+  .book-art{display:none}
+  h1{letter-spacing:-1.5px}
+  .hero p{font-size:14px}
+  .tabs{gap:22px}
+  .tab{font-size:13px}
+  .tab span{display:none}
+  .panel{padding-top:30px}
+  .section-head{display:block}
+  .tag{display:inline-block;margin-top:15px}
+  .overview-grid,.builder,.lens-body{grid-template-columns:1fr}
+  .aside{border-left:0;border-top:1px solid var(--line);padding:25px 0 0}
+  .lead{font-size:22px}
+  .lens-body{padding-left:0;gap:15px}
+  .stage{gap:12px}
+  .stage h3{font-size:21px}
+  .exercise{padding:17px}
+  .settings{padding:18px}
+  .prompt-bar{align-items:start}
+  .prompt-bar h3{font-size:20px}
+  .prompt-output{padding:16px;min-height:400px}
+  .footer{flex-direction:column;gap:5px}
+  .workspace-head{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true">❧</span> Marginalia</div>
+    <div class="top-actions">
+      <div class="top-note"><span class="dot" aria-hidden="true"></span>A reader’s field guide</div>
+      <input type="file" id="json-file-input" accept=".json,application/json" hidden>
+      <button type="button" class="btn secondary xs" id="btn-load-json" title="Load a saved reading session (.json)">Load session ↑</button>
+      <button type="button" class="btn secondary xs" id="btn-save-json" title="Save current book, coordinates, and notes to .json">Save session ↓</button>
+      <button type="button" class="btn secondary xs" id="btn-new-session" title="Start fresh with a new book">New read +</button>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <div class="eyebrow">Read slowly. Notice more.</div>
+      <h1 id="hero-title">Between the lines,<br><em>there’s a practice.</em></h1>
+      <p>A personal toolkit for close reading, competing interpretations, and the pleasure of discovery. Learn the lenses. Bring them to your next chapter.</p>
+    </div>
+    <div class="book-art" aria-hidden="true">
+      <div class="book">
+        <small id="hero-book-author">AUTHOR</small>
+        <strong id="hero-book-title">Untitled Read</strong>
+        <div class="rule"></div>
+        <small id="hero-book-boundary">FIELD STUDY</small>
+      </div>
+      <span class="art-label">ACTIVE WORKSPACE / 01</span>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Reading toolkit">
+    <button class="tab" id="tab-start" role="tab" aria-selected="true" aria-controls="start" tabindex="0"><span>01</span>Start here</button>
+    <button class="tab" id="tab-curriculum" role="tab" aria-selected="false" aria-controls="curriculum" tabindex="-1"><span>02</span>The curriculum</button>
+    <button class="tab" id="tab-lenses" role="tab" aria-selected="false" aria-controls="lenses" tabindex="-1"><span>03</span>Reading lenses</button>
+    <button class="tab" id="tab-prompts" role="tab" aria-selected="false" aria-controls="prompts" tabindex="-1"><span>04</span>Prompt &amp; notebook</button>
+  </nav>
+
+  <main>
+    <!-- TAB 01: START HERE -->
+    <section class="panel" id="start" role="tabpanel" aria-labelledby="tab-start">
+      <div class="section-head">
+        <div>
+          <h2>A method, not an answer key.</h2>
+          <p>Two connected tools. One principle: let the text lead.</p>
+        </div>
+        <span class="tag">Spoiler-conscious by design</span>
+      </div>
+      <div class="overview-grid">
+        <div>
+          <div class="lead">Read first as an observer.<br>Then as an interpreter.<br>Finally, as a thoughtful skeptic.</div>
+          <div class="principles">
+            <div class="principle">
+              <span class="number">01</span>
+              <div>
+                <h3>Build your interpretive muscles</h3>
+                <p>The curriculum teaches one method at a time, with short exercises and feedback grounded in evidence.</p>
+              </div>
+            </div>
+            <div class="principle">
+              <span class="number">02</span>
+              <div>
+                <h3>Take the practice into a chapter</h3>
+                <p>The stand-alone companion applies selected lenses to what you have already read—without explaining what comes next.</p>
+              </div>
+            </div>
+            <div class="principle">
+              <span class="number">03</span>
+              <div>
+                <h3>Keep more than one reading alive</h3>
+                <p>Compare explanations. Ask what each reveals, what it overlooks, and what would make you revise it.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="aside">
+          <div class="eyebrow">Your reading ritual</div>
+          <h3>Read → notice → question.</h3>
+          <p>Read a chapter without assistance. Mark a sentence, an image, or a moment of uncertainty. Then open a fresh chat with a generated prompt.</p>
+          <p>Write down your own interpretation before consulting the guide. Return to the book with questions, not predictions.</p>
+          <button class="text-button" data-go="prompts">Open workspace ↗</button>
+          <div class="callout">
+            <strong>The evidence ladder</strong><br>
+            Observation → inference → interpretation.<br><br>
+            Context can illuminate each step. Speculation should always be labeled.
+          </div>
+          <p class="small">This is a local reference, prompt builder, and notebook. Save your progress as a <code>.json</code> file anytime to track separate books.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 02: CURRICULUM -->
+    <section class="panel" id="curriculum" role="tabpanel" aria-labelledby="tab-curriculum" hidden>
+      <div class="section-head">
+        <div>
+          <h2>From noticing to judgment.</h2>
+          <p>Four stages, at your pace. Move forward when you can support a claim—not simply name a theory.</p>
+        </div>
+        <span class="tag">Practice over coverage</span>
+      </div>
+      <div class="stage">
+        <div class="stage-num">I.</div>
+        <div>
+          <h3>Learn to notice</h3>
+          <p>Diction, syntax, rhythm, imagery, repetition, narrative distance, scene and summary.</p>
+          <p><strong>Guiding question:</strong> What is the language actually doing?</p>
+        </div>
+        <div class="exercise">
+          <div class="eyebrow">Try this / 10 minutes</div>
+          <p>Choose a paragraph. Mark its verbs, repeated words, and sentence lengths. Describe three effects before suggesting any meaning.</p>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="stage-num">II.</div>
+        <div>
+          <h3>Learn to interpret</h3>
+          <p>Motifs, characterization, irony, ambiguity, symbolic patterns, and ethical conflict.</p>
+          <p><strong>Guiding question:</strong> What readings do these details support?</p>
+        </div>
+        <div class="exercise">
+          <div class="eyebrow">Try this / 15 minutes</div>
+          <p>Track one image in material already read. Give two possible interpretations and one reason not to settle on either yet.</p>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="stage-num">III.</div>
+        <div>
+          <h3>Compare the lenses</h3>
+          <p>Read a moment formally, psychologically, institutionally, and through gender or power.</p>
+          <p><strong>Guiding question:</strong> What does each method reveal or miss?</p>
+        </div>
+        <div class="exercise">
+          <div class="eyebrow">Try this / 20 minutes</div>
+          <p>Explain a single conflict using two lenses. Identify where they complement each other and where they make incompatible assumptions.</p>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="stage-num">IV.</div>
+        <div>
+          <h3>Develop independent judgment</h3>
+          <p>Form a claim, test its evidence, seek counterexamples, and revise your confidence.</p>
+          <p><strong>Guiding question:</strong> How much can I responsibly claim?</p>
+        </div>
+        <div class="exercise">
+          <div class="eyebrow">Try this / 20 minutes</div>
+          <p>Write a 150-word interpretation. Add its strongest counterargument and one unresolved question. Revise after further reading.</p>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>A useful progression:</strong> “I notice…” → “This may suggest…” → “An alternative is…” → “My confidence is limited because…”
+      </div>
+      <button class="btn" data-go="prompts" data-mode="curriculum">Build the curriculum prompt ↗</button>
+    </section>
+
+    <!-- TAB 03: READING LENSES -->
+    <section class="panel" id="lenses" role="tabpanel" aria-labelledby="tab-lenses" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Ten ways of paying attention.</h2>
+          <p>Open a lens to see its method, its questions, and its limits. You do not need to use every lens for every passage.</p>
+        </div>
+        <span class="tag">An introductory map</span>
+      </div>
+      <div class="lens-list" id="lens-list"></div>
+      <div class="references">
+        <div class="eyebrow">A small reading shelf</div>
+        <h3>Sources to deepen the practice</h3>
+        <p class="muted">An introductory bibliography—not an exhaustive literature review or a claim that these approaches agree.</p>
+        <ul>
+          <li><strong>Thomas C. Foster — <em>How to Read Literature Like a Professor.</em></strong> An accessible entrance to patterns, allusion, and symbolic reading. A starting point, not a universal decoding system.</li>
+          <li><strong>Francine Prose — <em>Reading Like a Writer.</em></strong> Close attention to words, sentences, paragraphs, dialogue, and the craft of fiction.</li>
+          <li><strong>Cleanth Brooks — <em>The Well Wrought Urn.</em></strong> Influential formalist readings of poetry, emphasizing irony, tension, and the relationship of parts to the whole.</li>
+          <li><strong>Gérard Genette — <em>Narrative Discourse.</em></strong> A more technical account of narrative time, voice, and perspective.</li>
+          <li><strong>Northrop Frye — <em>Anatomy of Criticism.</em></strong> A systematic account of literary forms, myths, and archetypal patterns.</li>
+          <li><strong>Terry Eagleton — <em>Literary Theory: An Introduction.</em></strong> A critical overview of major theoretical traditions and their assumptions.</li>
+          <li><strong>Lois Tyson — <em>Critical Theory Today.</em></strong> A practical introduction to multiple critical lenses and their application.</li>
+          <li><strong>Louise Rosenblatt — <em>The Reader, the Text, the Poem.</em></strong> A foundational account of reading as a transaction between reader and text.</li>
+          <li><strong>Wayne C. Booth — <em>The Company We Keep.</em></strong> An exploration of ethical criticism and the relationships readers form with narratives.</li>
+        </ul>
+        <p class="small muted">For spoiler-sensitive reading, use general theory first. Save criticism specifically about your current book until you finish, or carefully verify its coverage.</p>
+      </div>
+    </section>
+
+    <!-- TAB 04: UNIFIED PROMPT STUDIO & FIELD NOTEBOOK -->
+    <section class="panel" id="prompts" role="tabpanel" aria-labelledby="tab-prompts" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Field study &amp; prompt studio.</h2>
+          <p>Set your coordinates, generate a spoiler-bounded prompt, and keep your margin notes &amp; motif ledger in one portable file.</p>
+        </div>
+        <span class="tag">Portable JSON workspace</span>
+      </div>
+
+      <div class="session-bar">
+        <div class="session-info">
+          <span class="session-badge" id="active-book-badge">No book set</span>
+          <span class="muted small" id="last-saved-label">Auto-saved locally in browser</span>
+        </div>
+        <div class="workspace-actions">
+          <button type="button" class="btn secondary xs" id="btn-load-json-2">Load .json ↑</button>
+          <button type="button" class="btn xs" id="btn-save-json-2">Save .json ↓</button>
+        </div>
+      </div>
+
+      <div class="builder">
+        <form class="settings" id="settings">
+          <div class="eyebrow">Reading coordinates</div>
+          <label for="title">Book title</label>
+          <input id="title" placeholder="e.g., Middlemarch" autocomplete="off">
+
+          <label for="author">Author</label>
+          <input id="author" placeholder="e.g., George Eliot" autocomplete="off">
+
+          <label for="boundary">Last point you have completed</label>
+          <input id="boundary" placeholder="e.g., end of Chapter 4" autocomplete="off">
+
+          <label for="level">Learning level</label>
+          <select id="level">
+            <option>Beginner — explain terms simply</option>
+            <option>Intermediate — compare methods</option>
+            <option>Advanced — test assumptions</option>
+          </select>
+
+          <label for="focus">Primary emphasis</label>
+          <select id="focus">
+            <option>Balanced: prose and interpretation</option>
+            <option>Prose style and narrative craft</option>
+            <option>Symbolism and recurring motifs</option>
+            <option>Ethics, institutions, and power</option>
+          </select>
+
+          <label for="passage">Optional passage or question</label>
+          <textarea id="passage" rows="4" placeholder="Paste a short excerpt or your own observation."></textarea>
+          <p class="small muted">For a chapter companion, specify an exact boundary. Chapter numbering and pages can differ by edition.</p>
+          <button type="submit" class="btn">Update prompt ↗</button>
+        </form>
+
+        <div>
+          <div class="prompt-switch" aria-label="Prompt type">
+            <button type="button" class="btn secondary" id="mode-curriculum" aria-pressed="true">A / Guided curriculum</button>
+            <button type="button" class="btn secondary" id="mode-chapter" aria-pressed="false">B / Chapter companion</button>
+          </div>
+          <div class="prompt-bar">
+            <h3 id="prompt-title">The learning guide</h3>
+            <button type="button" class="btn secondary" id="copy">Copy prompt ↗</button>
+          </div>
+          <label for="output" class="small">Editable prompt · generated locally</label>
+          <textarea class="prompt-output" id="output" spellcheck="false"></textarea>
+          <div class="callout small">
+            <strong>A prompt is not a spoiler guarantee.</strong> A model may misremember a chapter boundary or introduce outside knowledge. Supplying your own excerpt and requiring it to stay within that excerpt is the safest mode.
+          </div>
+        </div>
+      </div>
+
+      <!-- INTEGRATED MARGIN NOTES & MOTIF LEDGER -->
+      <div class="workspace">
+        <div class="workspace-head">
+          <div>
+            <h3>Margin notes &amp; motif ledger</h3>
+            <span class="note-status" id="note-status" role="status">Saved locally · included in .json export</span>
+          </div>
+          <div class="workspace-actions">
+            <button type="button" class="btn secondary xs" id="btn-insert-ledger">+ Motif entry</button>
+            <button type="button" class="btn secondary xs" id="btn-insert-baseline">+ Baseline questions</button>
+            <button type="button" class="btn secondary xs" id="download-txt">Export .txt ↓</button>
+          </div>
+        </div>
+        <label for="notes">Observations, recurring details, questions, and provisional interpretations</label>
+        <textarea id="notes" placeholder="Reading boundary:&#10;&#10;I notice…&#10;&#10;This may suggest…&#10;&#10;An alternative is…&#10;&#10;A question I want to keep open…"></textarea>
+        <p class="small muted">Use <strong>Save .json</strong> at the top to export a complete snapshot (book metadata, reading boundary, prompt settings, and notes) so you can maintain separate files for each book you read.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Marginalia / A practice of intentional reading</span>
+    <span>Evidence first. Interpretation second. Discovery intact.</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const lenses = [
+  ["Close reading & formalism","Study diction, syntax, rhythm, imagery, irony, and how the work’s parts interact. Start here: interpretation needs observable evidence.","What changes in the sentence pattern? What tension does a contrast produce? Which words resist a simple reading?","Do not assume every feature is intentional or that a work has one unified meaning."],
+  ["Narratology","Separate what happens from how it is told: voice, focalization, chronology, duration, pacing, omission, and framing.","Who perceives this moment? What is narrated as a scene versus a summary? How much does the reader know right now?","Narrator, author, and character are not interchangeable. Do not explain an omission using future events."],
+  ["Symbolic & archetypal reading","Track images, objects, rituals, places, allusions, and recurring patterns. Keep a motif ledger before assigning significance.","What recurs? What does it do literally in this scene? Are several associations possible?","A recurrence is not automatically a symbol. Archetypal readings can flatten historical or cultural differences."],
+  ["Historical & cultural reading","Consider the period represented, the work’s publication context, genre conventions, and social assumptions. Distinguish these contexts.","What expectations about work, family, education, or authority are taken for granted? Which context helps explain the passage?","Avoid trivia, anachronism, and treating context as a complete explanation of the work."],
+  ["Psychological & psychoanalytic reading","Examine desire, fear, shame, projection, self-image, repression, and conflicts between stated intentions and actions.","What is difficult for the character to articulate? Does action contradict self-understanding? What remains uncertain?","Do not diagnose fictional people. Psychoanalytic concepts are interpretive models, not clinical findings."],
+  ["Ethical & philosophical reading","Explore responsibility, freedom, loyalty, suffering, knowledge, compromise, and competing values.","Which obligations conflict? Does the narrative judge a choice or leave it unresolved? What counts as a meaningful life here?","Avoid reducing characters to good or bad, or assuming the narrator’s values are the author’s."],
+  ["Marxist, materialist & institutional reading","Notice labor, class, resources, dependence, professional authority, and institutions that organize personal possibility.","Who controls resources? Whose work is invisible? Which choices are materially available—and to whom?","Economic and institutional explanations can illuminate a scene without exhausting its emotional or aesthetic significance."],
+  ["Feminist, gender & power reading","Consider agency, gender expectations, domestic labor, vulnerability, sexuality, representation, and the allocation of interiority.","Whose desires seem legitimate? Who gets complexity or a voice? How does the narration distribute sympathy and authority?","Do not substitute a checklist of strong characters for analysis. Attend to intersections and contradictory evidence."],
+  ["Reader-response & phenomenological reading","Examine the encounter between reader and text: expectations, resistance, sympathy, emotional response, and revision.","What did I expect? Where did I feel distance or discomfort? Which textual choice contributed to that response?","A personal response is a starting point, not proof. Connect it to the text and consider other readers’ possible responses."],
+  ["Comparative critic & writer lenses","Compare methods rather than impersonating people: stylist, historian, formalist, novelist, philosopher, and skeptical reader.","What would a craft-focused reader notice? Which lens explains the most evidence? What does the skeptical reader challenge?","If using a named thinker, ground the lens in documented methods and label the application as a hypothetical approximation."]
+];
+
+const list = document.getElementById('lens-list');
+lenses.forEach((l,i) => {
+  const d = document.createElement('details');
+  d.innerHTML = `<summary><span class="lens-id">${String(i+1).padStart(2,'0')}</span><h3>${l[0]}</h3></summary><div class="lens-body"><div><p>${l[1]}</p><p><strong>Watch the limits.</strong> ${l[3]}</p></div><div><div class="eyebrow">Questions to carry</div><p>${l[2]}</p></div></div>`;
+  list.appendChild(d);
+});
+
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function openTab(id, focus=false) {
+  tabs.forEach(t => {
+    const active = t.getAttribute('aria-controls') === id;
+    t.setAttribute('aria-selected', active);
+    t.tabIndex = active ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !active;
+    if (active && focus) t.focus();
+  });
+  history.replaceState(null, '', '#' + id);
+}
+
+tabs.forEach((t,i) => {
+  t.addEventListener('click', () => openTab(t.getAttribute('aria-controls')));
+  t.addEventListener('keydown', e => {
+    let n;
+    if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
+    if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+    if (e.key === 'Home') n = 0;
+    if (e.key === 'End') n = tabs.length - 1;
+    if (n !== undefined) {
+      e.preventDefault();
+      openTab(tabs[n].getAttribute('aria-controls'), true);
+    }
+  });
+});
+
+let mode = 'curriculum';
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'marginalia-workspace-v2';
+
+function setMode(m) {
+  mode = m;
+  $('mode-curriculum').setAttribute('aria-pressed', m === 'curriculum');
+  $('mode-chapter').setAttribute('aria-pressed', m === 'chapter');
+  generate();
+  persistLocal();
+}
+
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.mode) setMode(b.dataset.mode);
+  openTab(b.dataset.go);
+  $('tab-' + b.dataset.go).focus();
+}));
+
+$('mode-curriculum').onclick = () => setMode('curriculum');
+$('mode-chapter').onclick = () => setMode('chapter');
+
+function syncHeroBook() {
+  const t = $('title').value.trim();
+  const a = $('author').value.trim();
+  const b = $('boundary').value.trim();
+  $('hero-book-title').textContent = t || 'Untitled Read';
+  $('hero-book-author').textContent = a || 'AUTHOR';
+  $('hero-book-boundary').textContent = b || 'FIELD STUDY';
+
+  const badge = t ? (a ? `${t} — ${a}` : t) : 'No book set';
+  $('active-book-badge').textContent = b ? `${badge} (${b})` : badge;
+}
+
+function generate() {
+  syncHeroBook();
+  const title = $('title').value.trim() || '[BOOK TITLE]';
+  const author = $('author').value.trim() || '[AUTHOR]';
+  const boundary = $('boundary').value.trim() || '[INSERT EXACT LAST COMPLETED CHAPTER / SECTION — ASK ME BEFORE PROCEEDING]';
+  const passage = $('passage').value.trim() || '[I will provide an excerpt or observation when requested.]';
+
+  const shared = `BOOK: ${title}
+AUTHOR: ${author}
+LAST COMPLETED READING LOCATION: ${boundary}
+LEVEL: ${$('level').value}
+EMPHASIS: ${$('focus').value}
+PASSAGE OR QUESTION: ${passage}
+
+SPOILER CONTRACT
+Use only material at or before my confirmed reading boundary. If it is missing or ambiguous, ask before analysis. If you cannot reliably determine chapter boundaries, ask for my excerpt and use only that excerpt.
+Do not reveal future events, later character developments, eventual symbolic meanings, or retrospective interpretations. Do not hint that something “will matter later,” make predictions, or correct uncertainty using knowledge from later pages. This includes introductions, reviews, search snippets, and criticism.
+If an answer requires later knowledge, say: “That cannot be addressed safely yet.” Do not explain why.
+Use general context only when it illuminates the supplied material without spoiling the work. Do not fabricate quotations, passages, citations, or page numbers. Label paraphrases. If exact text is needed, ask me to supply it.
+Distinguish textual observation, inference, interpretation, historical context, and speculation. Offer alternatives; do not pretend there is one correct meaning.`;
+
+  const curriculum = `You are my tutor in literary interpretation. Build a guided, interactive curriculum—not a plot explainer or an answer key.
+
+${shared}
+
+TEACHING STRUCTURE
+Stage 1: Noticing—diction, syntax, rhythm, imagery, repetition, tone, scene versus summary, and narrative distance.
+Stage 2: Interpreting—motifs, symbolism, characterization, irony, ambiguity, and ethical conflict.
+Stage 3: Comparing—formalist, narratological, historical, psychological, feminist, materialist, reader-response, and craft-oriented methods.
+Stage 4: Independent judgment—claims, evidence, counterarguments, confidence, and revision.
+
+Begin by asking me what I have read, how much theory I know, and how long I want a lesson to take. Ask only what is not already established above. Then teach one method per session.
+Use my supplied excerpt as the main practice material. If I have not supplied one, ask for a short passage; alternatively offer an original miniature example clearly labeled as invented, not from the book.
+
+EACH LESSON
+1. A concrete learning objective and a plain-language definition.
+2. What this method notices, what counts as evidence, and its blind spots.
+3. A short worked example based only on permitted text.
+4. A 10–20 minute exercise for me to complete.
+5. Two questions that invite my own observations before you offer a full interpretation.
+6. After I respond, feedback on evidence and reasoning—not just agreement.
+7. One competing interpretation and the assumptions behind it.
+8. A brief transfer task for independent reading.
+
+Do not deliver all stages at once. Pause for my response after the exercise. Progress when I can describe evidence, propose an interpretation, and recognize a limitation.
+If recommending further reading, distinguish introductory sources from advanced ones. Use verifiable works; never invent references.
+When applying a named critic’s ideas, describe their documented method rather than impersonating them or claiming what they would definitely say.
+Keep the tone curious, precise, and encouraging. Preserve the pleasure of discovery.`;
+
+  const chapter = `You are my spoiler-free literary reading companion. Help me examine a completed chapter while keeping discovery intact.
+
+${shared}
+
+FIRST STEP
+Confirm the precise boundary and ask whether I want question-first coaching or an analytical guide. If already clear, proceed. Ask for my own initial impression before imposing a thesis.
+If the supplied text is only an excerpt, limit claims to that excerpt unless I provide more evidence.
+
+CHAPTER GUIDE
+1. Orientation: Briefly describe the immediate situation, perspective, and tensions using only confirmed material. No unnecessary plot recap.
+2. Close reading: Analyze 2–3 features of diction, syntax, rhythm, imagery, repetition, tone, or narrative distance. Connect technique to possible effects.
+3. Narrative method: Discuss perspective, pacing, scene versus summary, chronology, and information available right now. Do not infer future payoffs.
+4. Motif ledger: Record detail, location if known, immediate function, possible associations, and confidence. Treat symbolism provisionally.
+5. Selected lenses: Choose only 2–3 useful methods from psychological, ethical, historical, gender-conscious, materialist/institutional, and reader-response approaches. Explain what each reveals and misses. Do not diagnose characters.
+6. Interpretive tension: Offer two plausible readings. For each, provide present evidence, a limitation or counterexample, and confidence: tentative, plausible, or well-supported.
+7. Active reading: Give five questions answerable from material already read, or general questions to carry forward without predictions.
+8. Practice: One short annotation or writing exercise.
+9. Takeaway: At most three sentences about what this material invites me to notice—not its ultimate significance.
+
+Avoid mechanically forcing every lens onto the text. Keep observations separate from interpretations. When evidence is insufficient, say so.
+Do not reproduce long copyrighted passages. Work with short excerpts I supply, accurate brief quotations when available, or clearly identified paraphrase.
+End by inviting my interpretation or asking which passage I want to examine more closely.`;
+
+  $('output').value = mode === 'curriculum' ? curriculum : chapter;
+  $('prompt-title').textContent = mode === 'curriculum' ? 'The learning guide' : 'The chapter companion';
+}
+
+// --- STATE & JSON SAVE / LOAD MECHANISM ---
+function getStateObject() {
+  return {
+    app: 'Marginalia',
+    version: 2,
+    savedAt: new Date().toISOString(),
+    coordinates: {
+      title: $('title').value,
+      author: $('author').value,
+      boundary: $('boundary').value,
+      level: $('level').value,
+      focus: $('focus').value,
+      passage: $('passage').value
+    },
+    promptSettings: {
+      mode: mode,
+      customPrompt: $('output').value
+    },
+    notes: $('notes').value
+  };
+}
+
+function applyStateObject(data, isFileLoad = false) {
+  if (!data || typeof data !== 'object') throw new Error('Invalid JSON structure');
+  const coords = data.coordinates || {};
+  $('title').value = coords.title || '';
+  $('author').value = coords.author || '';
+  $('boundary').value = coords.boundary || '';
+  if (coords.level) $('level').value = coords.level;
+  if (coords.focus) $('focus').value = coords.focus;
+  $('passage').value = coords.passage || '';
+
+  const pSettings = data.promptSettings || {};
+  if (pSettings.mode === 'chapter' || pSettings.mode === 'curriculum') {
+    mode = pSettings.mode;
+    $('mode-curriculum').setAttribute('aria-pressed', mode === 'curriculum');
+    $('mode-chapter').setAttribute('aria-pressed', mode === 'chapter');
+  }
+
+  generate();
+
+  if (pSettings.customPrompt && isFileLoad) {
+    $('output').value = pSettings.customPrompt;
+  }
+
+  $('notes').value = data.notes || '';
+  persistLocal();
+
+  if (isFileLoad && data.savedAt) {
+    const dt = new Date(data.savedAt).toLocaleString();
+    $('last-saved-label').textContent = `Loaded snapshot from ${dt}`;
+  }
+}
+
+function persistLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(getStateObject()));
+    $('note-status').textContent = 'Auto-saved in browser · export .json for backup';
+  } catch (e) {
+    $('note-status').textContent = 'Browser storage unavailable · use Save .json';
+  }
+}
+
+function slugify(str) {
+  return (str || 'untitled-read')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'untitled-read';
+}
+
+function saveSessionJson() {
+  const state = getStateObject();
+  const titleSlug = slugify(state.coordinates.title);
+  const boundarySlug = state.coordinates.boundary ? '-' + slugify(state.coordinates.boundary) : '';
+  const filename = `marginalia-${titleSlug}${boundarySlug}.json`;
+
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  $('last-saved-label').textContent = `Saved ${filename} at ${now}`;
+  notify(`Saved ${filename}`);
+}
+
+function triggerLoadJson() {
+  $('json-file-input').value = '';
+  $('json-file-input').click();
+}
+
+$('json-file-input').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      applyStateObject(parsed, true);
+      openTab('prompts');
+      notify(`Loaded "${parsed.coordinates?.title || file.name}"`);
+    } catch (err) {
+      notify('Could not parse JSON file. Make sure it is a valid Marginalia save.');
+    }
+  };
+  reader.readAsText(file);
+});
+
+function startNewSession() {
+  const hasContent = $('title').value.trim() || $('notes').value.trim() || $('passage').value.trim();
+  if (hasContent && !confirm('Clear current book coordinates and notes to start a fresh read? (Save .json first if you want to keep this session.)')) {
+    return;
+  }
+  $('title').value = '';
+  $('author').value = '';
+  $('boundary').value = '';
+  $('passage').value = '';
+  $('notes').value = '';
+  setMode('curriculum');
+  persistLocal();
+  $('last-saved-label').textContent = 'Started new reading session';
+  openTab('prompts');
+  $('title').focus();
+  notify('Workspace cleared for a new book.');
+}
+
+// Bind Save/Load/New buttons
+['btn-save-json', 'btn-save-json-2'].forEach(id => $(id).onclick = saveSessionJson);
+['btn-load-json', 'btn-load-json-2'].forEach(id => $(id).onclick = triggerLoadJson);
+$('btn-new-session').onclick = startNewSession;
+
+// Auto-update prompt and local storage as user types
+['title', 'author', 'boundary', 'level', 'focus', 'passage'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    generate();
+    persistLocal();
+  });
+  $(id).addEventListener('change', () => {
+    generate();
+    persistLocal();
+  });
+});
+
+$('notes').addEventListener('input', persistLocal);
+$('output').addEventListener('input', persistLocal);
+
+$('settings').addEventListener('submit', e => {
+  e.preventDefault();
+  generate();
+  persistLocal();
+  notify('Prompt updated. Ready for your next chat.');
+});
+
+// Helper insertions for the notebook
+function appendToNotes(snippet) {
+  const box = $('notes');
+  const prefix = box.value.trim().length > 0 ? '
+
+' : '';
+  box.value += prefix + snippet;
+  box.focus();
+  box.scrollTop = box.scrollHeight;
+  persistLocal();
+}
+
+$('btn-insert-ledger').onclick = () => {
+  const loc = $('boundary').value.trim() || '[chapter / page]';
+  appendToNotes(`--- MOTIF ENTRY ---
+Detail: [object / image / gesture]
+Location: ${loc}
+Observation: [what is literally present]
+Interpretations: [A / B]
+Confidence: [tentative / plausible]
+Unresolved: [what I cannot yet know]`);
+  notify('Inserted motif ledger template.');
+};
+
+$('btn-insert-baseline').onclick = () => {
+  appendToNotes(`--- BASELINE CHECK ---
+1. Prose & restraint: 
+2. Narrative distance: 
+3. Ordinary details given weight: 
+4. Valued work or commitments: 
+5. Institutional / relational limits: 
+6. Recurring images: `);
+  notify('Inserted baseline reading questions.');
+};
+
+let timer;
+function notify(message) {
+  $('toast').textContent = message;
+  $('toast').hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => $('toast').hidden = true, 3200);
+}
+
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('output').value);
+    notify('Prompt copied.');
+  } catch (e) {
+    $('output').focus();
+    $('output').select();
+    notify('Copy unavailable. The prompt is selected—use your copy shortcut.');
+  }
+};
+
+$('download-txt').onclick = () => {
+  const title = $('title').value.trim() || 'Untitled Read';
+  const author = $('author').value.trim() || 'Unknown Author';
+  const boundary = $('boundary').value.trim() || 'Not specified';
+  const header = `MARGINALIA — ${title.toUpperCase()} (${author})
+Boundary: ${boundary}
+Exported: ${new Date().toLocaleString()}
+
+`;
+  const blob = new Blob([header + $('notes').value], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${slugify(title)}-margin-notes.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  notify('Notes exported as .txt.');
+};
+
+// Initialize from localStorage if available
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    applyStateObject(JSON.parse(saved), false);
+  } else {
+    generate();
+  }
+} catch (e) {
+  generate();
+}
+
+const initial = location.hash.slice(1);
+if (tabs.some(t => t.getAttribute('aria-controls') === initial)) openTab(initial);
+window.addEventListener('hashchange', () => {
+  const id = location.hash.slice(1);
+  if (tabs.some(t => t.getAttribute('aria-controls') === id)) openTab(id);
+});
+</script>
+</body>
+</html>

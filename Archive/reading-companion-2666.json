@@ -1,0 +1,46 @@
+{
+  "app": "ReadingCompanion",
+  "version": 6,
+  "savedAt": "2026-12-15T23:49:50.130Z",
+  "coordinates": {
+    "title": "2666",
+    "author": "Roberto Bolaño",
+    "pageCurrent": "1",
+    "pageTotal": "892",
+    "boundary": "",
+    "stage": "stage1",
+    "level": "intermediate",
+    "focus": "power",
+    "sessionLength": "20-minute standard lesson",
+    "pinnedLenses": [],
+    "passage": ""
+  },
+  "promptSettings": {
+    "mode": "preread",
+    "customPrompt": "I am about to start reading 2666 by Roberto Bolaño and have NOT read page 1 yet. Give me a strictly spoiler-free pre-reading primer that sharpens my attention without summarizing the plot or pre-decoding the book.\n\nBOOK: 2666\nAUTHOR: Roberto Bolaño\nREADING STATUS: Not started yet (Pre-reading orientation)\nLEVEL: Intermediate — compare methods\nEMPHASIS: Ethics, institutions, and power\nWHAT I ALREADY KNOW OR AM CURIOUS ABOUT: [I will provide an excerpt or observation when requested.]\n\nPEDAGOGICAL CALIBRATION (INTERMEDIATE): Use standard critical vocabulary accurately and regularly contrast two interpretive lenses to show how methodological assumptions shift what counts as evidence.\n\nZERO-SPOILER PRE-READING CONTRACT\n- Assume I know nothing beyond the title, author, and any note I wrote above.\n- Do NOT summarize the plot beyond the basic opening premise (the initial situation on page 1).\n- Do NOT mention late-book developments, character transformations, relationships that form later, endings, twists, or critical consensus about \"what the novel is ultimately about.\"\n- Do NOT front-load heavy allegorical or symbolic \"keys\" that rob me of discovering patterns on my own.\n\nPRIMER STRUCTURE\n1. Historical & Literary Context (Only What Illuminates): Briefly situate when the book was written and the world it depicts—focusing on social assumptions, institutions, or everyday realities that a modern reader might otherwise miss or misread. Avoid trivia.\n2. Genre & Structural Expectations: What kind of narrative is this (e.g., realist novel, framed tale, modernist fragment, philosophical fiction), and how should I calibrate my pacing as a reader?\n3. Prose Voice & Narrative Distance: Describe the texture of Roberto Bolaño's style—sentence rhythm, narrative perspective, irony, or restraint—so I know how to tune my ear in the opening pages.\n4. Three Open Questions to Carry Into Chapter 1: Give me three non-leading questions about form, perspective, or social tension to hold lightly while reading the opening chapter.\n\nKeep the primer crisp, inviting, and focused on how to read the opening pages rather than what happens in them."
+  },
+  "noteSections": [
+    {
+      "id": "sec-1797377820402-1",
+      "title": "General & Comprehension",
+      "tag": "Big Picture",
+      "body": "",
+      "updatedAt": "2026-12-15T23:37:00.402Z"
+    },
+    {
+      "id": "sec-1797377820402-2",
+      "title": "Chapter Observations & Motifs",
+      "tag": "Close Reading",
+      "body": "",
+      "updatedAt": "2026-12-15T23:37:00.402Z"
+    },
+    {
+      "id": "sec-1797377820402-3",
+      "title": "Final Synthesis & AI Summary",
+      "tag": "Retrospective",
+      "body": "",
+      "updatedAt": "2026-12-15T23:37:00.402Z"
+    }
+  ],
+  "activeSectionId": "sec-1797377820402-1"
+}
